@@ -23,26 +23,28 @@ TOTAL = 15
 # ---------------------------------------------------------------------------
 # примитивы
 # ---------------------------------------------------------------------------
-def bg(kicker=None, title=None, num=None, title_size=60, title_max_h=150):
+def bg(kicker=None, title=None, num=None, title_size=60, title_max_h=150,
+       painter=D._painter):
     img = D.canvas()
     bottom = 250
     if kicker:
-        _, bottom = D.header(img, kicker, title, num, title_size, title_max_h)
+        _, bottom = D.header(img, kicker, title, num, title_size, title_max_h,
+                             painter=painter)
     elif num is not None:
-        d = ImageDraw.Draw(img)
+        d = painter(img)
         d.text((W - 110, 72), "%02d" % num, font=font(30, 900), fill=LOCKED, anchor="ra")
     if num:
-        D.footer(img, right="%02d / %d" % (num, TOTAL))
+        D.footer(img, right="%02d / %d" % (num, TOTAL), painter=painter)
     return img, bottom
 
 
-def panel(img, box, fill=CARD, radius=30, outline=None, shadow=True):
+def panel(img, box, fill=CARD, radius=30, outline=None, shadow=True, painter=D._painter):
     card(img, box, radius=radius, fill=fill, shadow=shadow, outline=outline, outline_w=2)
-    return ImageDraw.Draw(img)
+    return painter(img)
 
 
-def numbered(img, x, y, n, r=24, fill=RED, fg=WHITE, size=22):
-    d = ImageDraw.Draw(img)
+def numbered(img, x, y, n, r=24, fill=RED, fg=WHITE, size=22, painter=D._painter):
+    d = painter(img)
     d.ellipse((x - r, y - r, x + r, y + r), fill=fill)
     d.text((x, y - 1), str(n), font=font(size, 900), fill=fg, anchor="mm")
 
@@ -62,8 +64,9 @@ def box(d, box_, label, sub=None, fill=CARD, outline=RULE_STRONG, radius=22, siz
     return box_
 
 
-def fact(img, x, y, value, label, vcolor=RED, vsize=24, lsize=15, w=234):
-    d = ImageDraw.Draw(img)
+def fact(img, x, y, value, label, vcolor=RED, vsize=24, lsize=15, w=234,
+         painter=D._painter):
+    d = painter(img)
     d.text((x, y), value, font=font(vsize, 900), fill=vcolor)
     draw_fit(d, (x, y + vsize + 8), label, lsize, 700, MUTED, w, 44, spacing=2, min_size=11)
 
@@ -71,11 +74,11 @@ def fact(img, x, y, value, label, vcolor=RED, vsize=24, lsize=15, w=234):
 # ---------------------------------------------------------------------------
 # 01 — титул
 # ---------------------------------------------------------------------------
-def s01():
+def s01(painter=D._painter):
     img = D.canvas()
     khokhloma_corner(img, -60, -60, 300, GOLD_DARK, opacity=55)
     khokhloma_corner(img, W - 240, H - 240, 300, GOLD_DARK, flip_x=True, flip_y=True, opacity=45)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
 
     d.rounded_rectangle((110, 96, 470, 154), radius=29, fill=WHITE, outline=RULE_STRONG, width=2)
     ui.icon_scales(d, 142, 125, 15, RED)
@@ -111,7 +114,7 @@ def s01():
     d.text((134, 974), "Стартап как диплом · УрФУ · 2026", font=font(17, 800), fill=SUBTEXT)
 
     ui.mascot(img, "neutral", 1210, 96, 860)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.rounded_rectangle((1236, 884, 1790, 962), radius=24, fill=WHITE, outline=RULE, width=2)
     d.text((1260, 898), "LexBear — юрист, который объясняет", font=font(19, 800), fill=INK)
     d.text((1260, 926), "по-человечески и не выдумывает статьи", font=font(16, 600), fill=SUBTEXT)
@@ -121,9 +124,9 @@ def s01():
 # ---------------------------------------------------------------------------
 # 02 — проблема
 # ---------------------------------------------------------------------------
-def s02():
-    img, _ = bg("Проблема", "Право есть у всех. Применить его — нет.", 2)
-    d = ImageDraw.Draw(img)
+def s02(painter=D._painter):
+    img, _ = bg("Проблема", "Право есть у всех. Применить его — нет.", 2, painter=painter)
+    d = painter(img)
 
     draw_fit(d, (110, 300),
              "Молодой взрослый сталкивается с конфликтом — и застревает: непонятно, что делать, "
@@ -144,14 +147,14 @@ def s02():
         cx = 110 + (i % 2) * 630
         cy = 392 + (i // 2) * 268
         panel(img, (cx, cy, cx + 590, cy + 244), fill=WHITE)
-        d = ImageDraw.Draw(img)
+        d = painter(img)
         d.rounded_rectangle((cx, cy, cx + 8, cy + 244), radius=4, fill=c)
         d.text((cx + 34, cy + 24), v, font=font(48, 900), fill=c)
         d.text((cx + 34, cy + 92), t, font=font(22, 900), fill=INK)
         draw_fit(d, (cx + 34, cy + 130), s, 18, 600, SUBTEXT, 520, 96, spacing=4, min_size=13)
 
     panel(img, (1390, 300, 1810, 944), fill=(44, 37, 32))
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((1424, 324), "ПОЧЕМУ НЕ ПОМОГАЕТ", font=font(18, 900), fill=GOLD)
     d.text((1424, 352), "то, что уже есть", font=font(24, 900), fill=WHITE)
     items = [
@@ -175,9 +178,9 @@ def s02():
 # ---------------------------------------------------------------------------
 # 03 — решение
 # ---------------------------------------------------------------------------
-def s03():
-    img, _ = bg("Решение", "Пять минут в день вместо поиска и паники", 3)
-    d = ImageDraw.Draw(img)
+def s03(painter=D._painter):
+    img, _ = bg("Решение", "Пять минут в день вместо поиска и паники", 3, painter=painter)
+    d = painter(img)
 
     draw_fit(d, (110, 288),
              "«Лапа Закона» — мобильное приложение: интерактивный кейс из реальной жизни, "
@@ -193,7 +196,7 @@ def s03():
     y = 386
     for n, t, s in cards:
         panel(img, (110, y, 1210, y + 130), fill=WHITE)
-        d = ImageDraw.Draw(img)
+        d = painter(img)
         numbered(img, 158, y + 65, n, r=26, fill=GOLD_SOFT, fg=GOLD_INK, size=18)
         d.text((206, y + 28), t, font=font(26, 900), fill=INK)
         draw_fit(d, (206, y + 68), s, 19, 600, SUBTEXT, 960, 46, spacing=4, min_size=13)
@@ -206,9 +209,9 @@ def s03():
 # ---------------------------------------------------------------------------
 # 04 — как это работает
 # ---------------------------------------------------------------------------
-def s04():
-    img, _ = bg("Как это работает", "Цикл: ответ, разбор, следующая карточка", 4)
-    d = ImageDraw.Draw(img)
+def s04(painter=D._painter):
+    img, _ = bg("Как это работает", "Цикл: ответ, разбор, следующая карточка", 4, painter=painter)
+    d = painter(img)
 
     steps = [
         ("01", "Кейс", "Ситуация из жизни: «вернуть залог», «проверка документов»", RED),
@@ -219,7 +222,7 @@ def s04():
     x = 110
     for i, (n, t, s, c) in enumerate(steps):
         panel(img, (x, 300, x + 386, 656), fill=WHITE)
-        d = ImageDraw.Draw(img)
+        d = painter(img)
         d.rounded_rectangle((x, 300, x + 386, 310), radius=5, fill=c)
         numbered(img, x + 52, 372, n, r=28, fill=c, size=20)
         d.text((x + 92, 344), t, font=font(24, 900), fill=INK)
@@ -229,7 +232,7 @@ def s04():
         x += 464
 
     panel(img, (110, 700, 1810, 946), fill=PAPER_SOFT, shadow=False)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((146, 722), "ПОСЛЕ КАЖДОГО ОТВЕТА ПОЛЬЗОВАТЕЛЬ ПОЛУЧАЕТ", font=font(18, 900), fill=RED)
     cols = [
         ("Проверку по ключу", "вердикт выносит сервер, а не языковая модель"),
@@ -247,9 +250,9 @@ def s04():
 # ---------------------------------------------------------------------------
 # 05 — аудитория
 # ---------------------------------------------------------------------------
-def s05():
-    img, _ = bg("Целевая аудитория", "Кто платит и кто учится — разные люди", 5)
-    d = ImageDraw.Draw(img)
+def s05(painter=D._painter):
+    img, _ = bg("Целевая аудитория", "Кто платит и кто учится — разные люди", 5, painter=painter)
+    d = painter(img)
 
     cols = [
         ("B2C · ядро", "18–25 лет",
@@ -268,7 +271,7 @@ def s05():
     x = 110
     for kicker, who, desc, big, small, price, goal, c in cols:
         panel(img, (x, 288, x + 540, 776), fill=WHITE)
-        d = ImageDraw.Draw(img)
+        d = painter(img)
         d.rounded_rectangle((x, 288, x + 540, 298), radius=5, fill=c)
         d.text((x + 34, 320), kicker.upper(), font=font(19, 900), fill=c)
         d.text((x + 34, 350), who, font=font(34, 900), fill=INK)
@@ -284,7 +287,7 @@ def s05():
         x += 570
 
     panel(img, (110, 806, 1810, 942), fill=(44, 37, 32), shadow=False)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((146, 826), "Сценарий покупки", font=font(21, 900), fill=GOLD)
     d.text((146, 862), "B2C: сам покупает подписку после первой сэкономленной консультации юриста",
            font=font(19, 600), fill=WHITE)
@@ -296,9 +299,9 @@ def s05():
 # ---------------------------------------------------------------------------
 # 06 — аналоги
 # ---------------------------------------------------------------------------
-def s06():
-    img, _ = bg("Рынок", "Аналоги есть. Практики и алгоритма — нет", 6)
-    d = ImageDraw.Draw(img)
+def s06(painter=D._painter):
+    img, _ = bg("Рынок", "Аналоги есть. Практики и алгоритма — нет", 6, painter=painter)
+    d = painter(img)
 
     headers = ["", "Приложения-\nтренажёры", "Консультант-\nПлюс", "Онлайн-\nкурсы", "Лапа Закона"]
     rows = [
@@ -342,7 +345,7 @@ def s06():
         y += rowh
 
     panel(img, (110, 890, 1810, 946), fill=PAPER_SOFT, shadow=False, radius=20)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((140, 906), "Отличие: мы не отвечаем «какая статья это разрешает» — мы тренируем «что делать».",
            font=font(20, 800), fill=INK)
     return img
@@ -351,10 +354,10 @@ def s06():
 # ---------------------------------------------------------------------------
 # 07 — архитектура
 # ---------------------------------------------------------------------------
-def s07():
+def s07(painter=D._painter):
     img, _ = bg("Архитектура", "Один backend, один движок, один источник правды", 7,
-                title_size=46, title_max_h=80)
-    d = ImageDraw.Draw(img)
+                title_size=46, title_max_h=80, painter=painter)
+    d = painter(img)
 
     box(d, (96, 300, 384, 396), "Мобильное приложение", "Expo · React Native · iOS/Android",
         fill=WHITE, outline=RULE_STRONG, size=20, sub_size=14)
@@ -364,7 +367,7 @@ def s07():
         fill=GOLD_SOFT, outline=GOLD_DARK, size=19, sub_size=13)
 
     panel(img, (520, 292, 1330, 880), fill=(44, 37, 32), shadow=True, radius=32)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((556, 316), "FASTAPI · МОДУЛЬНЫЙ МОНОЛИТ", font=font(20, 900), fill=GOLD)
     d.text((556, 348), "12 доменных модулей, 48 HTTP-ручек", font=font(22, 800), fill=WHITE)
 
@@ -426,9 +429,9 @@ def s07():
 # ---------------------------------------------------------------------------
 # 08 — движок
 # ---------------------------------------------------------------------------
-def s08():
-    img, _ = bg("Ядро", "Почему приложение показывает именно этот кейс", 8)
-    d = ImageDraw.Draw(img)
+def s08(painter=D._painter):
+    img, _ = bg("Ядро", "Почему приложение показывает именно этот кейс", 8, painter=painter)
+    d = painter(img)
 
     draw_fit(d, (110, 292),
              "Детерминированные правила, а не «ИИ решил». Одинаковое состояние пользователя "
@@ -436,7 +439,7 @@ def s08():
              23, 600, SUBTEXT, 1180, 76, spacing=6, min_size=15)
 
     panel(img, (110, 380, 890, 560), fill=(44, 37, 32))
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((146, 404), "ПРИОРИТЕТ ТЕМЫ", font=font(18, 900), fill=GOLD)
     d.text((146, 436), "need  =  (2 + ошибки) / (4 + ответы в окне)", font=font(23, 900), fill=WHITE)
     d.text((146, 478), "priority  =  need  ×  вес темы / 100", font=font(23, 900), fill=WHITE)
@@ -448,7 +451,7 @@ def s08():
     x = 930
     for i, s in enumerate(steps):
         panel(img, (x, 396, x + 200, 540), fill=WHITE)
-        d = ImageDraw.Draw(img)
+        d = painter(img)
         d.text((x + 20, 410), str(i + 1), font=font(32, 900), fill=GOLD)
         draw_fit(d, (x + 20, 458), s, 17, 700, INK, 160, 70, spacing=4, min_size=12)
         if i < 3:
@@ -456,7 +459,7 @@ def s08():
         x += 228
 
     panel(img, (110, 596, 890, 934), fill=WHITE)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((146, 620), "ЧТО СЧИТАЕТСЯ ОТВЕТОМ", font=font(18, 900), fill=RED)
     pairs = [("Засчитано", "новый кейс темы, ответ без подсказки", GREEN_DARK, GREEN_SOFT),
              ("Не засчитано", "повтор, разбор, пропуск, подсказка, старая семья", RED, RED_SOFT)]
@@ -467,7 +470,7 @@ def s08():
         draw_fit(d, (172, yy + 58), s, 18, 600, SUBTEXT, 650, 42, spacing=2, min_size=13)
 
     panel(img, (930, 596, 1810, 934), fill=PAPER_SOFT, shadow=False)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((966, 620), "ПОЧЕМУ ЭТО ВАЖНО", font=font(18, 900), fill=GOLD_INK)
     txt = [
         "Каждый ответ можно перепроверить по журналу: что показали, что выбрали, почему зачли.",
@@ -485,9 +488,9 @@ def s08():
 # ---------------------------------------------------------------------------
 # 09 — контент
 # ---------------------------------------------------------------------------
-def s09():
-    img, _ = bg("Контент", "Юридическая истина не генерируется на лету", 9)
-    d = ImageDraw.Draw(img)
+def s09(painter=D._painter):
+    img, _ = bg("Контент", "Юридическая истина не генерируется на лету", 9, painter=painter)
+    d = painter(img)
 
     draw_fit(d, (110, 292),
              "Контент — один версионируемый пакет. Карточка не попадает к пользователю, пока не прошла "
@@ -507,7 +510,7 @@ def s09():
         x += 418
 
     panel(img, (110, 548, 890, 934), fill=WHITE)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((146, 572), "ПАКЕТ «MVP 1.0»", font=font(18, 900), fill=RED)
     for i, (v, l) in enumerate([("6", "тем"), ("30", "уроков"), ("90", "карточек"), ("72", "нормы")]):
         xx = 146 + i * 180
@@ -526,7 +529,7 @@ def s09():
                  spacing=2, min_size=11)
 
     panel(img, (930, 548, 1810, 934), fill=(44, 37, 32), shadow=False)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((966, 572), "ЧЕСТНЫЙ СТАТУС СЕЙЧАС", font=font(18, 900), fill=GOLD)
     d.text((966, 604), "Пакет опубликован решением владельца,", font=font(22, 900), fill=WHITE)
     d.text((966, 638), "юридическая экспертиза не проводилась", font=font(22, 900), fill=WHITE)
@@ -543,9 +546,9 @@ def s09():
 # ---------------------------------------------------------------------------
 # 10 — MVP
 # ---------------------------------------------------------------------------
-def s10():
-    img, _ = bg("MVP", "Четыре экрана, которые уже работают", 10)
-    d = ImageDraw.Draw(img)
+def s10(painter=D._painter):
+    img, _ = bg("MVP", "Четыре экрана, которые уже работают", 10, painter=painter)
+    d = painter(img)
 
     d.text((110, 282), "Не макеты: рабочий клиент на Expo, сервер на FastAPI, база с миграциями и админка контента.",
            font=font(21, 700), fill=SUBTEXT)
@@ -557,13 +560,13 @@ def s10():
     x = 110
     for fn, title, cap in screens:
         ui.paste_phone(img, fn(), x, 330, 320, 545)
-        d = ImageDraw.Draw(img)
+        d = painter(img)
         d.text((x + 8, 894), title, font=font(21, 900), fill=INK)
         draw_fit(d, (x + 8, 926), cap, 14, 700, SUBTEXT, 296, 40, spacing=2, min_size=11)
         x += 352
 
     panel(img, (1560, 326, 1810, 720), fill=WHITE)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((1584, 346), "ГОТОВО", font=font(15, 900), fill=GREEN_DARK)
     yy = 376
     for t in ["Регистрация и вход", "Сброс пароля", "Онбординг", "Уроки и кейсы",
@@ -576,7 +579,7 @@ def s10():
         yy += 6
 
     panel(img, (1560, 736, 1810, 1002), fill=RED_SOFT)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((1584, 754), "ДАЛЬШЕ", font=font(15, 900), fill=RED)
     yy = 784
     for t in ["Юрпроверка контента", "Бета 10–20 человек", "Платежи: ЮKassa",
@@ -592,9 +595,9 @@ def s10():
 # ---------------------------------------------------------------------------
 # 11 — состояние репозитория
 # ---------------------------------------------------------------------------
-def s11():
-    img, _ = bg("Состояние", "Что уже в репозитории", 11)
-    d = ImageDraw.Draw(img)
+def s11(painter=D._painter):
+    img, _ = bg("Состояние", "Что уже в репозитории", 11, painter=painter)
+    d = painter(img)
 
     d.text((110, 282), "Проект — не презентация идеи: это монорепозиторий с кодом, тестами и документацией.",
            font=font(21, 700), fill=SUBTEXT)
@@ -606,12 +609,12 @@ def s11():
         cx = 110 + (i % 4) * 430
         cy = 350 + (i // 4) * 214
         panel(img, (cx, cy, cx + 400, cy + 190), fill=WHITE)
-        d = ImageDraw.Draw(img)
+        d = painter(img)
         d.text((cx + 34, cy + 26), v, font=font(62, 900), fill=RED if i % 2 == 0 else INK)
         draw_fit(d, (cx + 34, cy + 120), l, 20, 700, SUBTEXT, 330, 50, spacing=2, min_size=13)
 
     panel(img, (110, 786, 1810, 946), fill=(44, 37, 32), shadow=False)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     rows = [("Backend", "FastAPI · SQLAlchemy 2 async · PostgreSQL · Redis · Alembic · Docker Compose"),
             ("Mobile", "Expo 54 · React Native 0.81 · React Navigation · TanStack Query · Zustand · Reanimated"),
             ("Процесс", "CI: lint + тесты + security · Docker Compose поднимает стек одной командой")]
@@ -625,9 +628,9 @@ def s11():
 # ---------------------------------------------------------------------------
 # 12 — экономика
 # ---------------------------------------------------------------------------
-def s12():
-    img, _ = bg("Экономика", "Freemium, подписка и лицензия", 12)
-    d = ImageDraw.Draw(img)
+def s12(painter=D._painter):
+    img, _ = bg("Экономика", "Freemium, подписка и лицензия", 12, painter=painter)
+    d = painter(img)
 
     cols = [
         ("B2C · подписка", "200–300 руб./мес",
@@ -643,7 +646,7 @@ def s12():
     x = 110
     for t, price, items, goal, c in cols:
         panel(img, (x, 288, x + 540, 646), fill=WHITE)
-        d = ImageDraw.Draw(img)
+        d = painter(img)
         d.text((x + 34, 312), t.upper(), font=font(18, 900), fill=c)
         d.text((x + 34, 342), price, font=font(31, 900), fill=INK)
         d.line([(x + 34, 396), (x + 506, 396)], fill=RULE, width=2)
@@ -659,7 +662,7 @@ def s12():
         x += 570
 
     panel(img, (110, 682, 1180, 946), fill=PAPER_SOFT, shadow=False)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((146, 702), "СЦЕНАРИЙ ПЕРВОГО ГОДА (ГИПОТЕЗА)", font=font(18, 900), fill=RED)
     rows = [("1 000 подписчиков × 2 400 руб.", "2 400 000 руб."),
             ("1 компания · 100 сотрудников", "240 000 руб."),
@@ -674,7 +677,7 @@ def s12():
     d.text((1140, 890), "2 790 000 руб.", font=font(31, 900), fill=RED, anchor="ra")
 
     panel(img, (1220, 682, 1810, 946), fill=(44, 37, 32), shadow=False)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((1252, 702), "UNIT-ЭКОНОМИКА ОДНОГО B2C", font=font(16, 900), fill=GOLD)
     for i, (a, b) in enumerate([("Выручка в год", "2 400 руб."), ("Серверы и эксплуатация", "около 15%"),
                                 ("Юрпроверка контента", "грант"),
@@ -690,9 +693,9 @@ def s12():
 # ---------------------------------------------------------------------------
 # 13 — смета
 # ---------------------------------------------------------------------------
-def s13():
-    img, _ = bg("Ресурсы", "980 000 руб. гранта: на что и почему", 13)
-    d = ImageDraw.Draw(img)
+def s13(painter=D._painter):
+    img, _ = bg("Ресурсы", "980 000 руб. гранта: на что и почему", 13, painter=painter)
+    d = painter(img)
 
     items = [
         ("Оплата труда команды", 530000, "3 человека · 6 месяцев с НДФЛ и взносами", RED),
@@ -717,7 +720,7 @@ def s13():
         cx = 110 + (i % 2) * 860
         cy = 440 + (i // 2) * 152
         panel(img, (cx, cy, cx + 820, cy + 136), fill=WHITE)
-        d = ImageDraw.Draw(img)
+        d = painter(img)
         d.rounded_rectangle((cx, cy, cx + 8, cy + 136), radius=4, fill=c)
         d.text((cx + 30, cy + 18), t, font=font(22, 900), fill=INK)
         draw_fit(d, (cx + 30, cy + 54), s, 15, 600, SUBTEXT, 640, 26, spacing=2, min_size=11)
@@ -736,9 +739,9 @@ def s13():
 # ---------------------------------------------------------------------------
 # 14 — команда и план
 # ---------------------------------------------------------------------------
-def s14():
-    img, _ = bg("Команда и план", "Три роли, 12 месяцев, два этапа", 14)
-    d = ImageDraw.Draw(img)
+def s14(painter=D._painter):
+    img, _ = bg("Команда и план", "Три роли, 12 месяцев, два этапа", 14, painter=painter)
+    d = painter(img)
 
     team = [
         ("Иван Кайкы", "Руководитель проекта",
@@ -751,7 +754,7 @@ def s14():
     x = 110
     for name, role, desc, c in team:
         panel(img, (x, 288, x + 540, 570), fill=WHITE)
-        d = ImageDraw.Draw(img)
+        d = painter(img)
         d.ellipse((x + 34, 320, x + 98, 384), fill=c)
         d.text((x + 66, 352), name[0], font=font(28, 900), fill=WHITE, anchor="mm")
         d.text((x + 118, 322), name, font=font(20, 900), fill=INK)
@@ -760,7 +763,7 @@ def s14():
         x += 570
 
     panel(img, (110, 606, 1810, 918), fill=PAPER_SOFT, shadow=False)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((146, 626), "КАЛЕНДАРНЫЙ ПЛАН · 12 МЕСЯЦЕВ", font=font(18, 900), fill=RED)
 
     for m in range(0, 13):
@@ -790,10 +793,10 @@ def s14():
 # ---------------------------------------------------------------------------
 # 15 — итог
 # ---------------------------------------------------------------------------
-def s15():
+def s15(painter=D._painter):
     img = D.canvas()
     khokhloma_corner(img, -60, -60, 300, GOLD_DARK, opacity=55)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((110, 120), "ИТОГ", font=font(24, 900), fill=RED)
     d.line([(112, 158), (112 + font(24, 900).getlength("ИТОГ"), 158)], fill=GOLD, width=5)
     head_bottom = draw_fit(d, (110, 196), "Правовая грамотность — это навык.\nЕго можно натренировать.",
@@ -816,7 +819,7 @@ def s15():
     d.text((134, 974), "«Лапа Закона» · LexBear · команда УрФУ · 2026", font=font(16, 800), fill=MUTED)
 
     ui.mascot(img, "strict", 1200, 172, 690)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.rounded_rectangle((1080, 876, 1750, 952), radius=24, fill=(44, 37, 32))
     d.text((1108, 892), "Материалы носят информационно-образовательный", font=font(16, 700), fill=(220, 210, 198))
     d.text((1108, 918), "характер и не заменяют консультацию юриста", font=font(16, 700), fill=(220, 210, 198))
@@ -824,6 +827,11 @@ def s15():
 
 
 SLIDES = [s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12, s13, s14, s15]
+
+
+def render(fn, painter=None):
+    """Слайд целиком. painter позволяет подменить слой рисования (см. deck2pptx)."""
+    return fn() if painter is None else fn(painter)
 
 
 def build():

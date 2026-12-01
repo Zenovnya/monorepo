@@ -14,6 +14,7 @@ from deck import (W, H, CREAM, PAPER, PAPER_SOFT, CARD, RULE, RULE_STRONG, RED, 
                   RED_SOFT, GOLD, GOLD_DARK, GOLD_INK, GOLD_SOFT, INK, INK_DEEP, SUBTEXT,
                   MUTED, LOCKED, GREEN, GREEN_DARK, GREEN_SOFT, SKY, SKY_SOFT, WHITE,
                   font, rounded, card, text, pill, arrow)
+from deck import _painter  # noqa: E402  — общая фабрика слоя рисования
 
 _MASCOT_CACHE = {}
 
@@ -78,11 +79,11 @@ def icon_check(d, x, y, r, fill=WHITE, width=5):
 # ---------------------------------------------------------------------------
 def _phone_frame(img, x, y, w, h, radius=44):
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ds = ImageDraw.Draw(sh)
+    ds = _painter(sh)
     ds.rounded_rectangle((x + 6, y + 16, x + w + 6, y + h + 16), radius=radius, fill=(44, 37, 32, 55))
     sh = sh.filter(ImageFilter.GaussianBlur(18))
     img.paste(Image.alpha_composite(img.convert("RGBA"), sh).convert("RGB"), (0, 0))
-    d = ImageDraw.Draw(img)
+    d = _painter(img)
     d.rounded_rectangle((x, y, x + w, y + h), radius=radius, fill=(255, 253, 249),
                         outline=(214, 204, 189), width=3)
     d.rounded_rectangle((x + w / 2 - 52, y + 12, x + w / 2 + 52, y + 30), radius=9, fill=(236, 228, 213))
@@ -92,7 +93,7 @@ def paste_phone(img, phone_img, x, y, w=400, h=820):
     _phone_frame(img, x, y, w, h)
     inner = phone_img.resize((w - 28, h - 80), Image.LANCZOS)
     mask = Image.new("L", (w - 28, h - 80), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 29, h - 81), radius=18, fill=255)
+    _painter(mask).rounded_rectangle((0, 0, w - 29, h - 81), radius=18, fill=255)
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     layer.paste(inner.convert("RGBA"), (int(x + 14), int(y + 44)), mask)
     img.paste(Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB"), (0, 0))
@@ -120,7 +121,7 @@ def _header_stats(d, w, x=0, y=0):
 def screen_case():
     w, h = 372, 740
     img = Image.new("RGB", (w, h), (252, 249, 242))
-    d = ImageDraw.Draw(img)
+    d = _painter(img)
     _header_stats(d, w, 0, 16)
     d.text((18, 74), "КЕЙС ДНЯ", font=font(15, 900), fill=RED)
     d.text((18, 98), "Конституционные права", font=font(13, 700), fill=MUTED)
@@ -164,7 +165,7 @@ def screen_verdict():
     base = Image.alpha_composite(base, Image.new("RGBA", base.size, (44, 37, 32, 120)))
     img = base.convert("RGB")
     w, h = 372, 740
-    d = ImageDraw.Draw(img)
+    d = _painter(img)
     d.rounded_rectangle((0, 250, w, h), radius=26, fill=(224, 251, 208))
     d.rounded_rectangle((w / 2 - 26, 266, w / 2 + 26, 276), radius=6, fill=(184, 222, 152))
     d.ellipse((w / 2 - 26, 292, w / 2 + 26, 344), fill=(88, 167, 2))
@@ -193,7 +194,7 @@ def screen_verdict():
 def screen_progress():
     w, h = 372, 740
     img = Image.new("RGB", (w, h), (252, 249, 242))
-    d = ImageDraw.Draw(img)
+    d = _painter(img)
     _header_stats(d, w, 0, 16)
     d.text((18, 76), "Учёба", font=font(28, 900), fill=INK)
     d.text((18, 114), "Цель дня · 20 XP", font=font(13, 700), fill=MUTED)
@@ -231,7 +232,7 @@ def screen_progress():
 def screen_lesson():
     w, h = 372, 740
     img = Image.new("RGB", (w, h), (252, 249, 242))
-    d = ImageDraw.Draw(img)
+    d = _painter(img)
     d.line([(28, 34), (20, 40), (28, 46)], fill=INK, width=4, joint="curve")
     d.rounded_rectangle((58, 30, w - 20, 40), radius=5, fill=(234, 226, 211))
     d.rounded_rectangle((58, 30, 58 + int((w - 78) * 0.42), 40), radius=5, fill=GOLD)

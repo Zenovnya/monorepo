@@ -41,6 +41,15 @@ WHITE = (255, 255, 255)
 
 _fonts = {}
 
+# Фабрика слоя рисования. В обычной сборке это обычный ImageDraw; сборка
+# редактируемого PPTX (deck2pptx.py) подменяет её на слой, который запоминает
+# текст и оставляет вместо него заплатку.
+painter = ImageDraw.Draw
+
+
+def _painter(im):
+    return painter(im)
+
 
 def font(size, weight=700):
     key = (int(size), weight)
@@ -61,11 +70,11 @@ def card(img, box, radius=28, fill=CARD, shadow=True, outline=None, outline_w=2)
     x0, y0, x1, y1 = box
     if shadow:
         sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        d = ImageDraw.Draw(sh)
+        d = _painter(sh)
         d.rounded_rectangle((x0 + 4, y0 + 10, x1 + 4, y1 + 12), radius=radius, fill=(44, 37, 32, 38))
         sh = sh.filter(ImageFilter.GaussianBlur(14))
         img.paste(Image.alpha_composite(img.convert("RGBA"), sh).convert("RGB"), (0, 0))
-    d = ImageDraw.Draw(img)
+    d = _painter(img)
     rounded(d, box, radius, fill=fill, outline=outline, width=outline_w)
     return img
 
@@ -142,7 +151,7 @@ def text(d, xy, s, size=32, weight=700, color=INK, anchor="la", spacing=8, max_w
 
 
 def pill(img, xy, s, size=22, weight=800, fg=INK, bg=GOLD_SOFT, padx=20, pady=10, outline=None, radius=None):
-    d = ImageDraw.Draw(img)
+    d = _painter(img)
     f = font(size, weight)
     w = f.getlength(s)
     x, y = xy
@@ -164,7 +173,7 @@ def arrow(draw, p0, p1, color=INK, width=4, head=14):
 
 def khokhloma_corner(img, x=0, y=0, size=170, color=GOLD_DARK, flip_x=False, flip_y=False, opacity=255):
     layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
+    d = _painter(layer)
     c = color + (opacity,) if len(color) == 3 else color
     d.arc((size * 0.05, size * 0.05, size * 1.35, size * 1.35), 180, 270, fill=c, width=max(3, size // 40))
     d.arc((size * 0.15, size * 0.15, size * 0.95, size * 0.95), 180, 320, fill=c, width=max(2, size // 52))
@@ -181,11 +190,11 @@ def khokhloma_corner(img, x=0, y=0, size=170, color=GOLD_DARK, flip_x=False, fli
     img.paste(Image.alpha_composite(img.convert("RGBA"), full).convert("RGB"), (0, 0))
 
 
-def header(img, kicker, title, num=None, title_size=60, title_max_h=150):
+def header(img, kicker, title, num=None, title_size=60, title_max_h=150, painter=None):
     """Верхняя плашка. Заголовок сам уменьшается, но не выходит за две строки."""
-    d = ImageDraw.Draw(img)
+    painter = painter or _painter
     khokhloma_corner(img, -40, -40, 190, GOLD_DARK, opacity=60)
-    d = ImageDraw.Draw(img)
+    d = painter(img)
     d.text((110, 74), kicker.upper(), font=font(23, 900), fill=RED)
     tw = font(23, 900).getlength(kicker.upper())
     d.line([(112, 111), (112 + tw, 111)], fill=GOLD, width=5)
@@ -195,8 +204,9 @@ def header(img, kicker, title, num=None, title_size=60, title_max_h=150):
     return img, bottom
 
 
-def footer(img, left="«Лапа Закона» · LexBear", right=None):
-    d = ImageDraw.Draw(img)
+def footer(img, left="«Лапа Закона» · LexBear", right=None, painter=None):
+    painter = painter or _painter
+    d = painter(img)
     y = H - 56
     d.line([(110, y - 22), (W - 110, y - 22)], fill=RULE, width=2)
     d.text((110, y - 8), left, font=font(20, 700), fill=MUTED)

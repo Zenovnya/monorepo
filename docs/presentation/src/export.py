@@ -1,9 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Сборка PDF и PPTX из готовых PNG слайдов.
+"""Сборка PDF и «пиксельного» PPTX из готовых PNG слайдов.
+
+Здесь каждый слайд — одна картинка во весь слайд: вёрстка совпадает с PDF
+до пикселя, но текст в PowerPoint не редактируется. Редактируемая версия
+(нативные текстовые блоки) собирается в deck2pptx.py из тех же исходников.
 
 Запуск (из docs/presentation/src):
-    python slides.py     # 15 PNG → ../slides/
-    python export.py     # → ../Лапа-Закона-презентация.pdf и .pptx
+    python slides.py        # 15 PNG → ../slides/
+    python export.py        # → ../Лапа-Закона-презентация.pdf
+                            #   ../Лапа-Закона-презентация-слайды-картинками.pptx
+    python deck2pptx.py     # → ../Лапа-Закона-презентация.pptx (текст правится)
 
 PNG имеют размер 1920×1080 (16:9). В PDF кладём их с разрешением 150 dpi —
 получается страница 921.6×518.4 pt (12.8×7.2 дюйма), текст остаётся растровым,
@@ -20,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(os.path.join(HERE, ".."))
 SLIDES = os.path.join(OUT, "slides")
 PDF = os.path.join(OUT, "Лапа-Закона-презентация.pdf")
-PPTX = os.path.join(OUT, "Лапа-Закона-презентация.pptx")
+PPTX = os.path.join(OUT, "Лапа-Закона-презентация-слайды-картинками.pptx")
 
 DPI = 150
 
