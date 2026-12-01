@@ -14,7 +14,7 @@ sentry-sdk>=3.0.1,<4.0
 
 # Тесты и линтеры
 # pytest >= 9.0.3 содержит фикс уязвимости PYSEC-2026-1845.
-pytest>=9.0.3,<10.0
+pytest>=9.2.0,<10.0
 # pytest-asyncio <1.0 несовместим с pytest 9: плагин обращается к внутренностям
 # pytest, переименованным в 9.x, и падает на сборе с
 # `AttributeError: 'FixtureManager' object has no attribute '_arg2fixturedefs'`.
