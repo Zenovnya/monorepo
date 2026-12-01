@@ -288,7 +288,8 @@ def build():
     add_par(doc, t["ministry"], 13, True, WD_ALIGN_PARAGRAPH.CENTER, 0, spacing=1.0)
     add_par(doc, t["university"], 13, False, WD_ALIGN_PARAGRAPH.CENTER, 0, spacing=1.0)
     add_par(doc, t["institute"], 13, False, WD_ALIGN_PARAGRAPH.CENTER, 0, spacing=1.0)
-    add_par(doc, t["department"], 13, False, WD_ALIGN_PARAGRAPH.CENTER, 0, spacing=1.0)
+    if t.get("department"):
+        add_par(doc, t["department"], 13, False, WD_ALIGN_PARAGRAPH.CENTER, 0, spacing=1.0)
     add_par(doc, "", 12, spacing=1.0)
     add_par(doc, "", 12, spacing=1.0)
     add_par(doc, t["kind"], 16, True, WD_ALIGN_PARAGRAPH.CENTER, 0, spacing=1.0)
@@ -296,13 +297,13 @@ def build():
     add_par(doc, "", 12, spacing=1.0)
     add_par(doc, t["topic"], 16, True, WD_ALIGN_PARAGRAPH.CENTER, 0, spacing=1.2)
     add_par(doc, t["role"], 13, False, WD_ALIGN_PARAGRAPH.CENTER, 0, spacing=1.0)
-    for _ in range(5):
+    # подпись и дата — в нижней трети листа, как в типовых формах УрФУ
+    for _ in range(27):
         add_par(doc, "", 12, spacing=1.0)
     add_par(doc, t["student"], 13, False, WD_ALIGN_PARAGRAPH.LEFT, 0, spacing=1.0)
-    add_par(doc, t["group"], 13, False, WD_ALIGN_PARAGRAPH.LEFT, 0, spacing=1.0)
     add_par(doc, "", 12, spacing=1.0)
     add_par(doc, t["supervisor"], 13, False, WD_ALIGN_PARAGRAPH.LEFT, 0, spacing=1.0)
-    for _ in range(6):
+    for _ in range(7):
         add_par(doc, "", 12, spacing=1.0)
     add_par(doc, t["city"], 13, False, WD_ALIGN_PARAGRAPH.CENTER, 0, spacing=1.0)
     add_par(doc, t["year"], 13, False, WD_ALIGN_PARAGRAPH.CENTER, 0, spacing=1.0)
