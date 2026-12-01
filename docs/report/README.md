@@ -29,8 +29,8 @@
 | 4 | `figures/fig-06-bpmn-tobe.png` | BPMN 2.0, TO-BE |
 | 5 | `figures/fig-07-usecase.png` | UML Use Case |
 | 6 | `figures/fig-09-arch.png` | UML Component |
-| 7 | `figures/fig-10-er.png` | ERD, «вороньи лапки» |
-| 8 | `figures/fig-11-sequence.png` | UML Sequence |
+| 7 | `figures/fig-11-sequence.png` | UML Sequence |
+| 8 | `figures/fig-10-er.png` | ERD, «вороньи лапки» |
 | 9 | `figures/fig-12-deploy.png` | UML Deployment |
 
 ## Сборка
