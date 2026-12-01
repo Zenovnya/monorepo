@@ -91,16 +91,32 @@ class TextRecorder(ImageDraw.ImageDraw):
 # геометрия: где PowerPoint должен поставить рамку
 # ---------------------------------------------------------------------------
 def _frame(draw, item):
-    """Рамка текстового блока в px — по метрикам Pillow, с учётом выравнивания."""
+    """Рамка текстового блока в px.
+
+    Важно: textbbox() возвращает «чернильный» прямоугольник, а PowerPoint
+    ставит в верхний левый угол рамки не чернила, а верх строки (асцендер).
+    Поэтому из bbox вычитаем собственное смещение чернил шрифта — иначе каждый
+    блок уезжает вниз на ~20 px и заголовок наезжает на подзаголовок.
+    """
     font = D.font(item["size"], item["weight"])
     anchor = item["anchor"]
-    if "\n" in item["text"] and item["spacing"] is not None:
-        box = draw.multiline_textbbox(item["xy"], item["text"], font=font, anchor=anchor,
+    text = item["text"]
+    if "\n" in text and item["spacing"] is not None:
+        box = draw.multiline_textbbox(item["xy"], text, font=font, anchor=anchor,
                                       spacing=item["spacing"])
     else:
-        box = draw.textbbox(item["xy"], item["text"], font=font, anchor=anchor)
+        box = draw.textbbox(item["xy"], text, font=font, anchor=anchor)
     left, top, right, bottom = box
-    return (left, top, max(right - left, 1), max(bottom - top, 1))
+
+    first = text.split("\n")[0]
+    ink = draw.textbbox((0, 0), first, font=font, anchor="la")
+    left -= ink[0]
+    top -= ink[1]
+    right -= ink[0]
+    bottom -= ink[1]
+
+    # +2 px запаса: PowerPoint считает ширину строки чуть щедрее Pillow
+    return (left, top, max(right - left, 1) + 2, max(bottom - top, 1))
 
 
 ALIGN = {"l": PP_ALIGN.LEFT, "m": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}
