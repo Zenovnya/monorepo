@@ -201,8 +201,10 @@ def build(path=PPTX):
     bg_dir = "/tmp/deck_edit"
     os.makedirs(bg_dir, exist_ok=True)
 
+    from slides import PAGE_NO
     for i, fn in enumerate(slides.SLIDES, start=1):
         img, texts = render_slide(fn)
+        note_key = PAGE_NO.get(fn.__name__, i)
         bg_path = os.path.join(bg_dir, "slide-%02d.png" % i)
         img.save(bg_path, "PNG")
 
@@ -211,8 +213,8 @@ def build(path=PPTX):
                                  width=prs.slide_width, height=prs.slide_height)
         for item in texts:
             add_text_box(slide, item, item["frame"])
-        if i in NOTES:
-            slide.notes_slide.notes_text_frame.text = NOTES[i]
+        if note_key in NOTES:
+            slide.notes_slide.notes_text_frame.text = NOTES[note_key]
 
     prs.save(path)
     return path
