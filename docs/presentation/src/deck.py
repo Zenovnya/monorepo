@@ -1,10 +1,12 @@
-"""Общие примитивы отрисовки слайдов 16:9 (1920×1080) в стиле «Хохлома».
+# -*- coding: utf-8 -*-
+"""Общие примитивы слайдов 16:9 (1920×1080) в стиле «Хохлома».
 
-Тот же визуальный язык, что в приложении: тёплый кремовый фон, бумажная
-подложка, терракотовый и золотой акценты, глубокий коричневый текст,
-толстые скруглённые карточки и «подошва» под кнопками.
+Ключевое отличие от «наивной» вёрстки: весь текст проходит через fit_text(),
+который подбирает кегль под отведённую рамку. Поэтому длинная подпись
+уменьшается, а не вылезает за карточку.
 """
 import os
+
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1920, 1080
@@ -41,29 +43,14 @@ _fonts = {}
 
 
 def font(size, weight=700):
-    key = (size, weight)
+    key = (int(size), weight)
     if key not in _fonts:
-        _fonts[key] = ImageFont.truetype(os.path.join(FONT_DIR, "Nunito-%d.ttf" % weight), size)
+        _fonts[key] = ImageFont.truetype(os.path.join(FONT_DIR, "Nunito-%d.ttf" % weight), int(size))
     return _fonts[key]
 
 
 def canvas(bg=CREAM):
-    img = Image.new("RGB", (W, H), bg)
-    return img
-
-
-def grain(img, opacity=10, seed=7):
-    """Очень мягкая бумажная зернистость — чтобы фон не был «пластиковым»."""
-    import random
-    rnd = random.Random(seed)
-    noise = Image.new("L", (W // 2, H // 2))
-    px = noise.load()
-    for y in range(noise.height):
-        for x in range(noise.width):
-            px[x, y] = 128 + rnd.randint(-opacity * 6, opacity * 6)
-    noise = noise.resize((W, H), Image.BILINEAR).filter(ImageFilter.GaussianBlur(6))
-    shade = Image.merge("RGB", (noise, noise, noise))
-    return Image.blend(img.convert("RGB"), shade, opacity / 255.0 * 3)
+    return Image.new("RGB", (W, H), bg)
 
 
 def rounded(draw, box, radius, fill=None, outline=None, width=1):
@@ -83,17 +70,8 @@ def card(img, box, radius=28, fill=CARD, shadow=True, outline=None, outline_w=2)
     return img
 
 
-def text(draw, xy, s, size=32, weight=700, color=INK, anchor="la", spacing=8, max_width=None):
-    """Многострочный текст с ручным переносом по max_width (Pillow не умеет)."""
-    f = font(size, weight)
-    if max_width:
-        lines = wrap(s, f, max_width)
-        s = "\n".join(lines)
-    draw.multiline_text(xy, s, font=f, fill=color, anchor=anchor, spacing=spacing)
-    return draw
-
-
 def wrap(s, f, max_width):
+    """Перенос по словам. Слишком длинное слово режется посимвольно."""
     out = []
     for para in s.split("\n"):
         words = para.split(" ")
@@ -102,10 +80,17 @@ def wrap(s, f, max_width):
             test = (line + " " + w).strip()
             if f.getlength(test) <= max_width:
                 line = test
-            else:
-                if line:
-                    out.append(line)
-                line = w
+                continue
+            if line:
+                out.append(line)
+                line = ""
+            while f.getlength(w) > max_width:  # слово шире рамки
+                cut = len(w)
+                while cut > 1 and f.getlength(w[:cut]) > max_width:
+                    cut -= 1
+                out.append(w[:cut])
+                w = w[cut:]
+            line = w
         out.append(line)
     return out
 
@@ -113,10 +98,47 @@ def wrap(s, f, max_width):
 def text_height(s, size, weight, max_width=None, spacing=8):
     f = font(size, weight)
     lines = wrap(s, f, max_width) if max_width else s.split("\n")
-    h = 0
-    for line in lines:
-        h += f.size + spacing
-    return h
+    return len(lines) * (f.size + spacing) - spacing
+
+
+def fit_text(s, size, weight, max_width, max_height, spacing=8, min_size=10):
+    """Подбирает кегль так, чтобы текст влез в рамку и по ширине, и по высоте."""
+    size = int(size)
+    while size > min_size:
+        f = font(size, weight)
+        lines = wrap(s, f, max_width)
+        h = len(lines) * (size + spacing - 2) - spacing
+        if h <= max_height and all(f.getlength(ln) <= max_width + 1 for ln in lines):
+            return size, lines
+        size -= 1
+    f = font(min_size, weight)
+    return min_size, wrap(s, f, max_width)
+
+
+def draw_fit(d, xy, s, size, weight, color, max_width, max_height, spacing=8,
+             anchor_va="top", min_size=10):
+    """Рисует текст, подогнанный под рамку. Возвращает нижнюю границу."""
+    size, lines = fit_text(s, size, weight, max_width, max_height, spacing, min_size)
+    f = font(size, weight)
+    x, y = xy
+    line_h = size + spacing - 2
+    for i, ln in enumerate(lines):
+        d.text((x, y + i * line_h), ln, font=f, fill=color)
+    return y + len(lines) * line_h - spacing
+
+
+def text(d, xy, s, size=32, weight=700, color=INK, anchor="la", spacing=8, max_width=None,
+         max_height=None, min_size=12):
+    """Многострочный текст. Если заданы рамки — подбирает кегль, а не вылезает."""
+    f = font(size, weight)
+    if max_width is None:
+        d.multiline_text(xy, s, font=f, fill=color, anchor=anchor, spacing=spacing)
+        return xy[1]
+    if max_height is None:
+        lines = wrap(s, f, max_width)
+        d.multiline_text(xy, "\n".join(lines), font=f, fill=color, anchor=anchor, spacing=spacing)
+        return xy[1] + len(lines) * (size + spacing)
+    return draw_fit(d, xy, s, size, weight, color, max_width, max_height, spacing, min_size=min_size)
 
 
 def pill(img, xy, s, size=22, weight=800, fg=INK, bg=GOLD_SOFT, padx=20, pady=10, outline=None, radius=None):
@@ -131,20 +153,9 @@ def pill(img, xy, s, size=22, weight=800, fg=INK, bg=GOLD_SOFT, padx=20, pady=10
     return box[2]
 
 
-def button(draw, xy, s, size=26, weight=900, fg=WHITE, bg=GREEN, depth=GREEN_DARK, padx=40, pady=16):
-    f = font(size, weight)
-    x, y = xy
-    w = f.getlength(s) + padx * 2
-    h = size + pady * 2
-    rounded(draw, (x, y + 6, x + w, y + h + 6), h // 2, fill=depth)
-    rounded(draw, (x, y, x + w, y + h), h // 2, fill=bg)
-    draw.text((x + padx, y + pady), s, font=f, fill=fg)
-    return w
-
-
 def arrow(draw, p0, p1, color=INK, width=4, head=14):
-    draw.line([p0, p1], fill=color, width=width)
     import math
+    draw.line([p0, p1], fill=color, width=width)
     ang = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
     for da in (2.6, -2.6):
         draw.line([p1, (p1[0] + head * math.cos(ang + da), p1[1] + head * math.sin(ang + da))],
@@ -152,17 +163,13 @@ def arrow(draw, p0, p1, color=INK, width=4, head=14):
 
 
 def khokhloma_corner(img, x=0, y=0, size=170, color=GOLD_DARK, flip_x=False, flip_y=False, opacity=255):
-    """Завиток-ягода в углу листа — как KhokhlomaCorners в приложении."""
     layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     c = color + (opacity,) if len(color) == 3 else color
-    # стебель
     d.arc((size * 0.05, size * 0.05, size * 1.35, size * 1.35), 180, 270, fill=c, width=max(3, size // 40))
     d.arc((size * 0.15, size * 0.15, size * 0.95, size * 0.95), 180, 320, fill=c, width=max(2, size // 52))
-    # листья
     d.ellipse((size * 0.42, size * 0.05, size * 0.56, size * 0.20), fill=c)
     d.ellipse((size * 0.06, size * 0.46, size * 0.21, size * 0.60), fill=c)
-    # ягоды
     d.ellipse((size * 0.60, size * 0.20, size * 0.74, size * 0.34), fill=c)
     d.ellipse((size * 0.22, size * 0.62, size * 0.34, size * 0.74), fill=c)
     if flip_x:
@@ -174,17 +181,18 @@ def khokhloma_corner(img, x=0, y=0, size=170, color=GOLD_DARK, flip_x=False, fli
     img.paste(Image.alpha_composite(img.convert("RGBA"), full).convert("RGB"), (0, 0))
 
 
-def header(img, kicker, title, num=None, total=None):
-    """Верхняя плашка слайда: надзаголовок и заголовок."""
+def header(img, kicker, title, num=None, title_size=60, title_max_h=150):
+    """Верхняя плашка. Заголовок сам уменьшается, но не выходит за две строки."""
     d = ImageDraw.Draw(img)
-    khokhloma_corner(img, -30, -30, 150, GOLD_DARK, opacity=70)
-    # надзаголовок
-    d.text((110, 74), kicker.upper(), font=font(24, 800), fill=RED)
-    d.line([(112, 112), (112 + font(24, 800).getlength(kicker.upper()), 112)], fill=GOLD, width=5)
-    text(d, (110, 132), title, size=58, weight=900, color=INK, max_width=1560, spacing=6)
+    khokhloma_corner(img, -40, -40, 190, GOLD_DARK, opacity=60)
+    d = ImageDraw.Draw(img)
+    d.text((110, 74), kicker.upper(), font=font(23, 900), fill=RED)
+    tw = font(23, 900).getlength(kicker.upper())
+    d.line([(112, 111), (112 + tw, 111)], fill=GOLD, width=5)
+    bottom = draw_fit(d, (110, 130), title, title_size, 900, INK, 1560, title_max_h, spacing=4, min_size=40)
     if num is not None:
-        d.text((W - 110, 70), "%02d" % num, font=font(30, 900), fill=LOCKED, anchor="ra")
-    return img
+        d.text((W - 110, 72), "%02d" % num, font=font(30, 900), fill=LOCKED, anchor="ra")
+    return img, bottom
 
 
 def footer(img, left="«Лапа Закона» · LexBear", right=None):
