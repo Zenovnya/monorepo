@@ -200,7 +200,8 @@ def header(img, kicker, title, num=None, title_size=60, title_max_h=150, painter
     d.line([(112, 111), (112 + tw, 111)], fill=GOLD, width=5)
     bottom = draw_fit(d, (110, 130), title, title_size, 900, INK, 1560, title_max_h, spacing=4, min_size=40)
     if num is not None:
-        d.text((W - 110, 72), "%02d" % num, font=font(30, 900), fill=LOCKED, anchor="ra")
+        label = num if isinstance(num, str) else "%02d" % num
+        d.text((W - 110, 72), label, font=font(30, 900), fill=LOCKED, anchor="ra")
     return img, bottom
 
 
